@@ -1,53 +1,57 @@
-<<<<<<< HEAD
-# SonarQube Vulnerable Demo (Python)
+# SonarQube Community Build – Python Security Test Lab
 
-A deliberately insecure FastAPI sample intended for **isolated SonarQube testing only**.
-It contains five examples with a suggested risk mix. The labels below are demonstration
-expectations, not guaranteed SonarQube severities: the exact issue type, severity, and
-whether a rule is enabled depend on your SonarQube edition, analyzer version, and Quality
-Profile.
+This repository contains five intentionally insecure Python fixtures for isolated
+static-analysis testing. **Do not deploy this app or use real credentials.**
 
-## Included examples
+## Test cases
 
-| ID | File / function | Intended issue | Suggested risk | CWE |
-|---|---|---|---|---|
-| VULN-01 | `app/vulnerable_examples.py` / `get_user_by_name` | SQL injection | Critical | CWE-89 |
-| VULN-02 | `...` / `run_diagnostic` | OS command injection via shell | High | CWE-78 |
-| VULN-03 | `...` / `read_document` | Path traversal | Medium | CWE-22 |
-| VULN-04 | module-level `SERVICE_PASSWORD` | Hard-coded credential | Medium | CWE-798 |
-| VULN-05 | `...` / `legacy_checksum` | Weak MD5 digest | Low | CWE-327 |
+| ID | Rule key | Pattern | Lab priority |
+|---|---|---|---|
+| TEST-01 | `python:S2068` | Hard-coded synthetic credential | Medium |
+| TEST-02 | `python:S2053` | Password hash without unpredictable salt | High |
+| TEST-03 | `python:S2115` | Database connection without secure password | Critical |
+| TEST-04 | `python:S4830` | TLS certificate verification disabled | High |
+| TEST-05 | `python:S5527` | TLS hostname verification disabled | High |
 
+The priorities above are test-manifest labels, **not SonarQube-assigned severities**.
+S2068 is a Security Hotspot, not a Vulnerability. Actual rule availability, issue
+classification, and severity depend on your installed Python analyzer and active
+Quality Profile. See `vulnerability-manifest.json`.
 
+## Before scanning
 
-## Scan with SonarQube
+1. In SonarQube, open **Rules** and select **Python**.
+2. Search each rule key above and confirm it exists in your installed analyzer.
+3. Open the Python Quality Profile assigned to this project and confirm the rules are active.
+4. Confirm the scanner analyzes the `app` directory.
 
-1. Start your SonarQube server and create a project with key `sonarqube-vulnerable-demo`.
-2. Generate a project analysis token in SonarQube.
-3. Install a compatible SonarScanner CLI and ensure `sonar-scanner` is on PATH.
-4. From this project directory, run:
+If a rule is missing or inactive, SonarQube cannot report that test pattern as an issue.
 
-```bash
-sonar-scanner -Dsonar.host.url=http://localhost:9000 -Dsonar.token=YOUR_TOKEN
-```
+## Scan (Git Bash / UCRT64)
 
-For older SonarQube / scanner versions that do not support `sonar.token`, use the
-authentication property documented for your installed version. Do not commit tokens.
-
-## Optional local API run
+Create the project using key `sonarqube-vulnerable-demo`, generate a project analysis token,
+and run from the repository root:
 
 ```bash
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# macOS/Linux:
-source .venv/bin/activate
-
-pip install -r requirements.txt
-uvicorn app.main:app --host 127.0.0.1 --port 8000
+export SONAR_HOST_URL="http://localhost:9000"
+export SONAR_TOKEN="YOUR_PROJECT_TOKEN"
+sonar-scanner -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.token="$SONAR_TOKEN"
 ```
 
-The API is only a demonstration fixture. **Do not run it on a public or shared network.**
-Do not send real secrets or sensitive data to it. Remove the project after testing.
-=======
-# vulnerabilty_test_app
->>>>>>> 490d02da1d849be84c80a3a1784424e1e44c817c
+Do not commit the token. Use the authentication syntax supported by your installed scanner.
+
+## Review results
+
+After analysis completes, inspect both:
+- **Issues** filtered to Security / Vulnerabilities
+- **Security Hotspots**
+
+A hotspot requires manual review and is not automatically a confirmed vulnerability.
+If an expected item is absent, check the rule is active, Python analysis ran, and the
+file containing the pattern was indexed.
+
+## Documentation
+
+- [Python analysis – Community Build](https://docs.sonarsource.com/sonarqube-community-build/analyzing-source-code/languages/python)
+- [SonarScanner for Python](https://docs.sonarsource.com/sonarqube-community-build/analyzing-source-code/scanners/sonarscanner-for-python)
+- [Security Hotspots](https://docs.sonarsource.com/sonarqube-community-build/user-guide/security-hotspots)
