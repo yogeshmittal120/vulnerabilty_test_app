@@ -16,10 +16,7 @@ Profile.
 | VULN-04 | module-level `SERVICE_PASSWORD` | Hard-coded credential | Medium | CWE-798 |
 | VULN-05 | `...` / `legacy_checksum` | Weak MD5 digest | Low | CWE-327 |
 
-SonarQube may report some patterns as Security Hotspots, Bugs, or Code Smells rather
-than Vulnerabilities. In particular, weak cryptography and credentials can be classified
-differently depending on enabled rules and context. Review the rule key and issue type
-shown in your SonarQube instance.
+
 
 ## Scan with SonarQube
 
