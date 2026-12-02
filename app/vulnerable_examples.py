@@ -1,45 +1,39 @@
-"""Five intentionally insecure examples for static-analysis testing.
+"""Intentional insecure fixtures for SonarQube Community Build rule testing.
 
-These functions are deliberately unsafe. Do not expose this application to a network.
+For isolated static-analysis testing only. Do not deploy or use real credentials.
 """
 import hashlib
-import os
-import sqlite3
-import subprocess
-from pathlib import Path
+import ssl
 
-# VULN-04 | Expected risk: MEDIUM | Hard-coded credential
-# Demo-only value; intentionally placed in source to test secret detection.
-SERVICE_PASSWORD = "DemoPassword-ChangeMe-123!"
+# TEST-01 | python:S2068 | Security Hotspot: hard-coded credential.
+# Synthetic placeholder only; never use a real password.
+password = "DemoOnly-NotARealCredential-123"
 
 
-def get_user_by_name(name: str):
-    """VULN-01 | Expected risk: CRITICAL | SQL injection (CWE-89)."""
-    connection = sqlite3.connect(":memory:")
-    connection.execute("CREATE TABLE users (name TEXT)")
-    # Intentionally unsafe: untrusted input is concatenated into SQL.
-    query = "SELECT name FROM users WHERE name = '" + name + "'"
-    return connection.execute(query).fetchall()
+def password_hash_without_salt(raw_password: str) -> str:
+    """TEST-02 | python:S2053 | Hashes should include an unpredictable salt."""
+    return hashlib.sha256(raw_password.encode("utf-8")).hexdigest()
 
 
-def run_diagnostic(host: str):
-    """VULN-02 | Expected risk: HIGH | OS command injection (CWE-78)."""
-    # Intentionally unsafe: untrusted input is passed to a shell.
-    command = "ping -c 1 " + host
-    return subprocess.check_output(command, shell=True, text=True)
+def connect_to_database_without_password():
+    """TEST-03 | python:S2115 | Database connection has no secure password."""
+    # Static-analysis fixture only; this connection is not executed by the API.
+    import pymysql
+    return pymysql.connect(
+        host="127.0.0.1",
+        user="demo_user",
+        password="",
+        database="demo",
+    )
 
 
-def read_document(filename: str):
-    """VULN-03 | Expected risk: MEDIUM | Path traversal (CWE-22)."""
-    # Intentionally unsafe: filename is not constrained to the documents directory.
-    document_path = Path("documents") / filename
-    return document_path.read_text(encoding="utf-8")
+def tls_context_without_certificate_verification():
+    """TEST-04 | python:S4830 | Server certificates should be verified."""
+    return ssl._create_unverified_context()
 
 
-def create_access_token(user_id: str):
-    """Returns a demo token using a weak digest.
-
-    VULN-05 | Expected risk: LOW | Weak cryptographic hash (CWE-327).
-    """
-    # Intentionally weak algorithm for a security-scanning demonstration.
-    return hashlib.md5((user_id + SERVICE_PASSWORD).encode()).hexdigest()
+def tls_context_without_hostname_verification():
+    """TEST-05 | python:S5527 | Server hostnames should be verified."""
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    return context
