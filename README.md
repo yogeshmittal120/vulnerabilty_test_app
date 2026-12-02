@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SonarQube Vulnerable Demo (Python)
 
 A deliberately insecure FastAPI sample intended for **isolated SonarQube testing only**.
@@ -47,3 +48,6 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 The API is only a demonstration fixture. **Do not run it on a public or shared network.**
 Do not send real secrets or sensitive data to it. Remove the project after testing.
+=======
+# vulnerabilty_test_app
+>>>>>>> 490d02da1d849be84c80a3a1784424e1e44c817c
